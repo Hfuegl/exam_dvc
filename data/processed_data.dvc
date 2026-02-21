@@ -1,0 +1,6 @@
+outs:
+- md5: 3d51080926a86cff40fc79b0173c47c8.dir
+  size: 579023
+  nfiles: 8
+  hash: md5
+  path: processed_data
