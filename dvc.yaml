@@ -1,0 +1,53 @@
+stages:
+  prepare:
+    cmd: .venv/bin/python src/data/split.py
+    deps:
+    - data/raw_data/
+    - src/data/split.py
+    outs:
+    - data/processed_data/X_train.csv
+    - data/processed_data/X_test.csv
+    - data/processed_data/y_train.csv
+    - data/processed_data/y_test.csv
+
+  normalize:
+    cmd: .venv/bin/python src/data/normalize.py
+    deps:
+    - data/processed_data/X_test.csv
+    - data/processed_data/X_train.csv
+    - src/data/normalize.py
+    outs:
+    - data/processed_data/X_test_scaled.csv
+    - data/processed_data/X_train_scaled.csv
+  
+  gridsearch:
+    cmd: .venv/bin/python src/models/gridsearch.py
+    deps:
+    - data/processed_data/y_train.csv
+    - data/processed_data/X_train_scaled.csv
+    - src/models/gridsearch.py
+    outs:
+    - models/best_params.pkl
+
+  training:
+    cmd: .venv/bin/python src/models/training.py
+    deps:
+    - data/processed_data/y_train.csv
+    - data/processed_data/X_train_scaled.csv
+    - models/best_params.pkl
+    - src/models/training.py
+    outs:
+    - models/trained_model.pkl
+
+  evaluate:
+    cmd: .venv/bin/python src/models/evaluate.py
+    deps:
+    - data/processed_data/X_test_scaled.csv
+    - data/processed_data/y_test.csv
+    - models/trained_model.pkl
+    - src/models/evaluate.py
+    outs:
+    - data/predictions.csv
+    metrics:
+      - metrics/scores.json:
+          cache: false
